@@ -1,0 +1,116 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:14
+    container_name: microstack-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./docker/init-db:/docker-entrypoint-initdb.d
+
+  auth-service:
+    build: ./backend/auth-service
+    env_file:
+      - ./backend/auth-service/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    depends_on:
+      - db
+    ports:
+      - "3101:3001"
+
+  admin-service:
+    build: ./backend/admin-service
+    env_file:
+      - ./backend/admin-service/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    depends_on:
+      - db
+    ports:
+      - "3002:3002"
+
+  chat-service:
+    build: ./backend/chat-service
+    env_file:
+      - ./backend/chat-service/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    depends_on:
+      - db
+    ports:
+      - "3003:3003"
+
+  utils-service:
+    build: ./backend/utils-service
+    env_file:
+      - ./backend/utils-service/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    depends_on:
+      - db
+    ports:
+      - "3004:3004"
+
+  jobs-service:
+    build: ./backend/jobs-service
+    env_file:
+      - ./backend/jobs-service/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    depends_on:
+      - db
+    ports:
+      - "3005:3005"
+
+  app-frontend:
+    build: ./frontend/app
+    env_file:
+      - ./frontend/app/.env
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      - auth-service
+      - admin-service
+      - chat-service
+      - utils-service
+
+  admin-frontend:
+    build: ./frontend/admin-panel
+    env_file:
+      - ./frontend/admin-panel/.env
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:3002
+    ports:
+      - "3001:3000"
+    depends_on:
+      - auth-service
+      - admin-service
+      - chat-service
+      - utils-service
+volumes:
+  db_data:
+
+
